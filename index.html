@@ -301,6 +301,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   .cell .fest .f.sabbath{background:var(--sab-bg);color:var(--sab)}
   .cell .fest .f.moed{background:var(--moed-bg);color:var(--moed)}
   .cell .fest .f.parasha{background:#efeae0;color:#6b5a3a;font-weight:800}
+  .cell .fest .f.parasha .haf{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:1px;line-height:1.15}
   .cell .fest .f.period{background:#f3eee4;color:#8a7a5a;font-weight:600;font-size:.66rem}
   .cell .fest .f.community{background:transparent;font-weight:700;font-size:.6rem;padding:1px 0}
   .cell .fest .f.rosh{background:transparent;color:#0f6e56;font-weight:700;font-size:.6rem;padding:1px 0}
@@ -1197,7 +1198,8 @@ function renderDayCell(rec, gregView){
     if(f.kind==='eclipse'){ center += `<span class="f eclipse">${f.ecl==='sun'?ECL_SUN:ECL_MOON}${f.name}</span>`; return; }
     const pre = f.kind==='sam' ? 'ש-' : f.kind==='jew' ? 'י-' : '';
     const style = f.kind==='community' && f.color ? ` style="color:${f.color}"` : '';
-    center += `<span class="f ${f.kind}"${style}>${pre}${f.name}</span>`;
+    const haf = (f.kind==='parasha' && f.haftara) ? `<span class="haf">${f.haftara}</span>` : '';
+    center += `<span class="f ${f.kind}"${style}>${pre}${f.name}${haf}</span>`;
   });
   USER_EVENTS.filter(e=>e.date===rec.greg).forEach(e=>{
     const st = `color:${e.fg||'#1f6feb'}`+(e.bg&&e.bg!=='none'?`;background:${e.bg};padding:0 2px;border-radius:3px`:'');
