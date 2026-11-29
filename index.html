@@ -184,13 +184,13 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   #print-cal .pcal-page{box-sizing:border-box;overflow:hidden;background:#fff;display:flex;flex-direction:column;
     padding:8mm 7mm 6mm;break-after:page;page-break-after:always;break-inside:avoid}
   #print-cal .pcal-page:last-child{break-after:auto;page-break-after:auto}
-  #print-cal .pcal-title{flex:0 0 auto;text-align:center;margin:0 0 3mm}
-  #print-cal .pcal-title b{display:block;font-size:16pt;color:var(--accent);font-weight:800;line-height:1.1}
-  #print-cal .pcal-title span{font-size:9pt;color:var(--muted);letter-spacing:.04em}
+  #print-cal .pcal-title{flex:0 0 auto;text-align:center;margin:0 0 2mm}
+  #print-cal .pcal-title b{display:block;font-size:12pt;color:var(--accent);font-weight:800;line-height:1.05}
+  #print-cal .pcal-title span{font-size:7.5pt;color:var(--muted);letter-spacing:.04em}
   #print-cal .pcal-grid{flex:1 1 auto;display:grid;gap:4mm;min-height:0}
-  #print-cal .pcal-cell{overflow:hidden;min-width:0;min-height:0;display:flex;justify-content:flex-start}
+  #print-cal .pcal-cell{overflow:hidden;min-width:0;min-height:0;position:relative}
   #print-cal .pcal-cell .month{transform-origin:top right;box-shadow:none;border:1pt solid #2b2620;margin:0;
-    background:var(--card);flex:0 0 auto}
+    background:var(--card);display:block}
   #print-cal .pcal-foot{flex:0 0 auto;text-align:center;font-size:8pt;color:#555;border-top:.5pt solid #999;
     padding-top:1.5mm;margin-top:2mm}
   #print-cal .month .grid{background:transparent;gap:0;padding:0}
@@ -2381,12 +2381,12 @@ async function init(){
     months.forEach(m=>{ m.style.transform=''; m.style.width=cw+'px'; });
     void pc.offsetHeight;                                    // force reflow
     let natH=0; months.forEach(m=>{ natH=Math.max(natH, m.offsetHeight); });
-    const scale = Math.min(1, chv/Math.max(natH,1)) * 0.995;   // fill width; scale down only if too tall
+    const scale = Math.min(1, chv/Math.max(natH,1)) * 0.95;   // fill width; shrink to fit height, with 5% headroom so no row is ever clipped
     months.forEach(m=>{ m.style.transform=`scale(${scale})`; });
     pc.style.cssText = '';                                   // hide again; @media print reveals it in place
     return {w,h};
   }
-  function doRangePrint(months, opts){
+  async function doRangePrint(months, opts){
     if(!months.length){ dialog({title:'אין חודשים בטווח', html:'לא נמצאו חודשים בטווח שבחרת. בדוק את החודשים והשנים.', buttons:[{label:'סגור',primary:true}]}); return; }
     captureDefaults();
     const savedTheme = Object.fromEntries(THEME_VARS.map(v=>[v, document.documentElement.style.getPropertyValue(v)]));
@@ -2394,6 +2394,7 @@ async function init(){
     document.body.appendChild(document.getElementById('print-cal'));   // direct <body> child so print hiding works
     const land = opts.orient==='landscape';
     renderPrintCal(months, opts.perPage, opts.title, land);
+    try{ await document.fonts.ready; }catch(e){}             // measure AFTER fonts load, or the month renders taller in print than measured
     const dim = fitPrintPages(opts.pageSize, land);
     // @page must match the chosen paper exactly, with no extra margin (we pad inside .pcal-page)
     document.getElementById('print-dyn').textContent = `@media print{@page{size:${dim.w}mm ${dim.h}mm;margin:0}}`;
