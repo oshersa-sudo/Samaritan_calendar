@@ -173,6 +173,30 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
     /* each printed month is its own page (calendar format) — a new "שנה לכניסה" always starts a fresh page */
     .month{break-before:auto}
   }
+  /* ---- range calendar print: only the main title + the month rectangles, in the chosen theme ---- */
+  #print-cal{display:none}
+  @media print{
+    body.range-print > *:not(#print-cal){display:none!important}
+    body.range-print #print-cal{display:block!important}
+    body.range-print .print-footer{display:none!important}
+    #print-cal .pcal-head{text-align:center;margin:0 0 6px}
+    #print-cal h1.pcal-title{font-size:19pt;margin:1px 0;color:var(--accent);font-weight:800}
+    #print-cal .pcal-sup{font-size:11pt;color:var(--muted);letter-spacing:.04em}
+    #print-cal .pcal-page{break-after:page;page-break-after:always;break-inside:avoid;
+      display:grid;gap:6px;align-content:start;justify-items:stretch}
+    #print-cal .pcal-page:last-child{break-after:auto;page-break-after:auto}
+    #print-cal .month{break-inside:avoid;box-shadow:none;border:1pt solid #2b2620;margin:0;width:100%;background:var(--card)}
+    #print-cal .grid{background:transparent;gap:0;padding:0}
+    #print-cal .cell{border:.5pt solid #2b2620}
+    #print-cal .wdrow{border-bottom:1pt solid #2b2620}
+    #print-cal .wdrow div{border-inline-start:.5pt solid #2b2620}
+  }
+  .prcfg{display:flex;flex-direction:column;gap:9px;text-align:right}
+  .prcfg .prrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
+  .prcfg .prrow>span:first-child{min-width:7.5em;font-weight:700;color:var(--accent)}
+  .prcfg select,.prcfg input[type=number]{padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:14px}
+  .prcfg input[type=number]{width:5.5em}
+  .prcfg .prrad{display:inline-flex;align-items:center;gap:3px;font-weight:500}
   /* ---- donation ("תרומה") print format: hidden on screen, activated via body.don-print when printing ---- */
   #print-don{display:none}
   @media print{
@@ -609,6 +633,8 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   <div id="dow-freeze" aria-hidden="true"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="print-don" aria-hidden="true"></div>
+  <div id="print-cal" aria-hidden="true"></div>
+  <style id="print-dyn"></style>
   <div class="year-nav-foot" id="yearNavFoot" hidden>
     <button class="ynf-btn" id="ynfPrev" type="button"></button>
     <button class="ynf-btn" id="ynfNext" type="button"></button>
@@ -2286,11 +2312,101 @@ async function init(){
     document.getElementById('pf-year').textContent =
       yc ? `הלוח השומרוני · שנת ${yc.canaan_year} לכניסה לארץ הקדושה (לועזי ${yc.greg_year}) · ` : '';
   }
-  function printCalendar(){                      // format 1 — leave printing exactly as it is today
-    document.body.classList.remove('don-print');
-    document.getElementById('print-don').innerHTML='';
-    setPfYear();
-    window.print();
+  // ---- range calendar print: choose a month+year range, months-per-page, orientation, colour theme ----
+  const SAM_MONTHS=['','הראשון (אביב)','השני','השלישי','הרביעי','החמישי','הששי','השביעי',
+    'השמיני','התשיעי','העשירי','אחד עשר','שנים עשר','שלשה עשר'];
+  // Collect every Samaritan month from (startEntryYear, startMi) to (endEntryYear, endMi), inclusive,
+  // ordered chronologically. "Entry year" = the שנה-לכניסה shown on each month (increments at year_change_month).
+  async function collectRangeMonths(sY, sMi, eY, eMi){
+    const off = INDEX.canaan_offset;
+    const gLo = Math.max(INDEX.greg_range[0], sY-off-2);
+    const gHi = Math.min(INDEX.greg_range[1], eY-off+2);
+    const all=[];
+    for(let g=gLo; g<=gHi; g++){
+      const yc = await fetchYC(g); if(!yc) continue;
+      const cm = yc.year_change_month||6;
+      for(const mo of yc.months){
+        const entryY = mo.index>=cm ? yc.canaan_year+1 : yc.canaan_year;
+        all.push({entryY, mi:mo.index, firstGreg:mo.days[0].greg, yc, mo, cm});
+      }
+    }
+    all.sort((a,b)=> a.firstGreg<b.firstGreg?-1:1);
+    const seen=new Set(); const uniq=all.filter(x=> seen.has(x.firstGreg)?false:(seen.add(x.firstGreg),true));
+    let si = uniq.findIndex(x=>x.entryY===sY && x.mi===sMi);
+    if(si<0) si = uniq.findIndex(x=>x.entryY===sY);
+    if(si<0) si = uniq.findIndex(x=>x.entryY>sY);
+    let ei=-1;
+    for(let j=uniq.length-1;j>=0;j--){ if(uniq[j].entryY===eY && uniq[j].mi===eMi){ei=j;break;} }
+    if(ei<0) for(let j=uniq.length-1;j>=0;j--){ if(uniq[j].entryY===eY){ei=j;break;} }
+    if(ei<0) for(let j=uniq.length-1;j>=0;j--){ if(uniq[j].entryY<eY){ei=j;break;} }
+    if(si<0||ei<0||si>ei) return [];
+    return uniq.slice(si, ei+1);
+  }
+  function renderPrintCal(months, perPage, title){
+    let html = `<div class="pcal-head"><div class="pcal-sup">אבני שהם</div><h1 class="pcal-title">${title}</h1></div>`;
+    for(let i=0;i<months.length;i+=perPage)
+      html += `<div class="pcal-page pp-${perPage}">`+
+        months.slice(i,i+perPage).map(x=>monthCard(x.yc.canaan_year, x.cm, x.mo)).join('')+`</div>`;
+    document.getElementById('print-cal').innerHTML = html;
+  }
+  function doRangePrint(months, opts){
+    if(!months.length){ dialog({title:'אין חודשים בטווח', html:'לא נמצאו חודשים בטווח שבחרת. בדוק את החודשים והשנים.', buttons:[{label:'סגור',primary:true}]}); return; }
+    captureDefaults();
+    const savedTheme = Object.fromEntries(THEME_VARS.map(v=>[v, document.documentElement.style.getPropertyValue(v)]));
+    if(opts.palette) applyTheme(opts.palette.vars);
+    document.body.appendChild(document.getElementById('print-cal'));   // make it a direct <body> child so print hiding works
+    renderPrintCal(months, opts.perPage, opts.title);
+    const land = opts.orient==='landscape';
+    const cols = {1:1, 2: land?2:1, 3: land?3:1, 4:2}[opts.perPage] || 1;
+    // scale each month so `perPage` fit on one page (tuned for A4)
+    const zoomMap = land ? {1:1, 2:.62, 3:.44, 4:.52} : {1:1, 2:.49, 3:.33, 4:.46};
+    const zoom = zoomMap[opts.perPage] || 1;
+    document.getElementById('print-dyn').textContent =
+      `@media print{@page{size:A4 ${land?'landscape':'portrait'};margin:0.7cm}`+
+      `#print-cal .pcal-page{grid-template-columns:${('1fr '.repeat(cols)).trim()}}`+
+      `#print-cal .pcal-page .month{zoom:${zoom}}}`;
+    document.body.classList.add('range-print');
+    const cleanup=()=>{
+      document.body.classList.remove('range-print');
+      document.getElementById('print-cal').innerHTML='';
+      document.getElementById('print-dyn').textContent='';
+      for(const v of THEME_VARS){ const s=savedTheme[v]; if(s) document.documentElement.style.setProperty(v,s); else document.documentElement.style.removeProperty(v); }
+      window.removeEventListener('afterprint',cleanup);
+    };
+    window.addEventListener('afterprint',cleanup);
+    setTimeout(()=>window.print(), 80);
+  }
+  function openPrintConfig(){
+    const yc = DATA_YC;
+    const curY = yc ? yc.canaan_year : INDEX.canaan_range[0];
+    const cm = yc ? (yc.year_change_month||6) : 6;
+    const lastMi = yc ? yc.months[yc.months.length-1].index : 12;
+    const lastEntryY = (lastMi>=cm) ? curY+1 : curY;
+    const mOpts = sel => SAM_MONTHS.map((n,i)=> i?`<option value="${i}" ${i===sel?'selected':''}>חודש ${i} · ${n}</option>`:'').join('');
+    const palOpts = '<option value="-1">— נוכחי (ללא שינוי) —</option>'+PALETTES.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+    const html = `<div class="prcfg">
+      <div class="prrow"><span>מהחודש</span><select id="pr-sm">${mOpts(1)}</select><span>שנה</span><input type="number" id="pr-sy" value="${curY}"></div>
+      <div class="prrow"><span>עד החודש</span><select id="pr-em">${mOpts(lastMi)}</select><span>שנה</span><input type="number" id="pr-ey" value="${lastEntryY}"></div>
+      <div class="prrow"><span>חודשים בעמוד</span><select id="pr-pp"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div class="prrow"><span>כיוון הדף</span><label class="prrad"><input type="radio" name="pr-or" value="portrait" checked> לאורך</label><label class="prrad"><input type="radio" name="pr-or" value="landscape"> לרוחב</label></div>
+      <div class="prrow"><span>תבנית צבעים</span><select id="pr-pal">${palOpts}</select></div>
+    </div>`;
+    const v=id=>document.getElementById(id).value;
+    dialog({ title:'הדפסת לוח · טווח, פריסה ותבנית', html,
+      buttons:[
+        {label:'🖨 הדפס', primary:true, act:async()=>{
+          const months = await collectRangeMonths(+v('pr-sy'), +v('pr-sm'), +v('pr-ey'), +v('pr-em'));
+          const pi=+v('pr-pal');
+          doRangePrint(months, {
+            perPage:+v('pr-pp'),
+            orient:(document.querySelector('input[name=pr-or]:checked')||{}).value||'portrait',
+            palette: pi>=0?PALETTES[pi]:null,
+            title:'הלוח העברי השומרוני'
+          });
+        }},
+        {label:'פורמט תרומה', act:printDonation},
+        {label:'ביטול'}
+      ]});
   }
   function printDonation(){                       // format 2 — donation ("תרומה") layout, one month per page
     const yc=DATA_YC;
@@ -2305,11 +2421,7 @@ async function init(){
     dialog({ title:'הפונט השומרוני', html:'להדפסת הכתב השומרוני מומלץ להתקין את הפונט. אפשר גם להמשיך בלעדיו (יודפס בעברית רגילה).',
       buttons:[ {label:'הורד והתקן פונט', primary:true, act:installFont}, {label:'המשך להדפסה', act:go} ]});
   }
-  document.getElementById('print').onclick=()=>{
-    dialog({ title:'הדפסה / PDF', html:'בחרו את פורמט ההדפסה:',
-      buttons:[ {label:'פורמט לוח שנה', primary:true, act:printCalendar},
-                {label:'פורמט תרומה', act:printDonation} ]});
-  };
+  document.getElementById('print').onclick=openPrintConfig;
   // after printing, drop back to the normal on-screen calendar and free the donation buffer
   window.addEventListener('afterprint',()=>{ document.body.classList.remove('don-print');
     const pd=document.getElementById('print-don'); if(pd) pd.innerHTML=''; });
