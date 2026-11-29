@@ -1058,6 +1058,7 @@ const I18N = {
 };
 const NEWS = {
   en: `<p class="wn-intro">Version history — what was added since 1.0:</p>
+    <div class="wn-ver"><b>Version 5.1</b><ul><li><b>Weekly-portion division — a complete rule set for all five books</b>: a portion with no reading-Sabbath is read together with the one before it ("portion1 + portion2") instead of being dropped. Verified for every year 1900–3000 — the number of portions equals the number of reading-Sabbaths, with none lost.</li><li><b>Haftarah per portion</b> shown in the cell below the portion name, in smaller letters.</li><li><b>Fixes</b>: the 7th new-moon day falling on a Sabbath is no longer labelled "Shabbat of the Ten Days of Penitence"; the last month names now read "month eleven / twelve / thirteen"; the word-separator dot in the Samaritan script is centred on the line.</li></ul></div>
     <div class="wn-ver"><b>Version 3.0</b><ul><li><b>Facts about the Samaritan calendar</b> (☰) — a new page derived from the calendar itself (1900–3000): the Gregorian date range of every festival, the leap-year rule, Shabbat HaSakhanta rules, years when Yom Kippur falls on Shabbat, the gap from the Jewish Rosh Chodesh Nisan, fifth Sabbaths, separate Ben Porat readings and more (Hebrew).</li><li><b>Shabbat HaSakhanta</b> is now marked on the calendar (the Sabbath on the eve of Yom Kippur when the 7th new moon falls on Friday; otherwise the Sabbath between Yom Kippur and Sukkot).</li><li>"Ask the calendar" was removed from the menu.</li></ul></div>
     <div class="wn-ver"><b>Version 2.9</b><ul><li><b>PUSH notifications — even when the app is closed</b> — a notification server (Cloudflare) is now live: you can get Shabbat entry/exit times and Samaritan holiday-eve/holiday alerts <b>even while the app is closed</b>. Enable via ☰ → "🔔 PUSH notifications". On iPhone, install the app to the home screen first.</li></ul></div>
     <div class="wn-ver"><b>Version 2.8</b><ul><li><b>Shabbat- and holiday-eve sunrise/sunset reminder</b> — a toggle in Manage notifications (☰ → More options): a reminder on the eve of Shabbat and on the eve of every Samaritan holiday, with the day's sunrise and sunset (Shabbat/holiday entry) for Holon. Appears while the app is open that evening; getting it while the app is closed needs a push server.</li></ul></div>
@@ -1603,9 +1604,14 @@ function privSave(){
 }
 
 // ---- app version + "what's new" splash ----
-const APP_VERSION = '3.0';
+const APP_VERSION = '5.1';
 const NEWS_KEY = 'sam-news-seen';
 const APP_NEWS = `<p class="wn-intro">היסטוריית הגרסאות — מה התווסף מאז גרסה 1.0:</p>
+  <div class="wn-ver"><b>גרסה 5.1</b><ul>
+    <li><b>חלוקת הפרשות — מערכת כללים מלאה לכל חמשת הספרים</b>: פרשה שאין לה שבת־קריאה נקראת יחד עם זו שלפניה ("פרשה1 + פרשה2") במקום להישמט. אומת לכל השנים 1900–3000 — מספר הפרשות שווה למספר שבתות־הקריאה, בלי אף פרשה שנופלת.</li>
+    <li><b>הפטרה לכל פרשה</b> ("פסוק ההפטרה") מוצגת בתא מתחת לשם הפרשה, באותיות קטנות יותר.</li>
+    <li><b>תיקונים</b>: ראש החדש השביעי שחל בשבת אינו מסומן עוד "שבת עשרת ימי הסליחות"; שמות החודשים האחרונים — "החדש אחד עשר / שנים עשר / שלשה עשר"; הנקודה המפרידה בין המילים בכתב השומרוני ממורכזת בשורה.</li>
+  </ul></div>
   <div class="wn-ver"><b>גרסה 3.0</b><ul>
     <li><b>🎬 סרטון הסבר: חישוב הלוח</b> (☰) — הסרטון יורד תוך הצגת פס התקדמות, ומתחיל לנגן אוטומטית ברגע שיירד מספיק להתחלה (שידור מתקדם).</li>
     <li><b>פרטים ועובדות על הלוח השומרוני</b> (☰) — עמוד חדש שכל נתוניו נגזרו מהלוח עצמו (1900–3000): טווח התאריכים הלועזיים של כל מועד, חוק העיבור, כללי שבת הסכנתה, השנים שבהן יום הכפור חל בשבת, ההפרש מראש חודש ניסן היהודי, שבת חמישית בחודש, פרשת בן פרת בנפרד ועוד.</li>
