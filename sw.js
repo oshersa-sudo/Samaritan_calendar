@@ -1,5 +1,5 @@
 // Minimal service worker — required for "install app" on mobile, plus light offline caching.
-const CACHE = 'shomron-luach-v42';
+const CACHE = 'shomron-luach-v43';
 const SHELL = ['./', 'index.html', 'Sam_font.ttf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'facts.html'];
 
 self.addEventListener('install', e => {
