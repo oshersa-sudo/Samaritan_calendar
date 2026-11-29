@@ -18,7 +18,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   @font-face{ font-family:'SAM_FONT'; src:url('Sam_font.ttf') format('truetype'); font-display:swap; }
   .samf{ font-family:'SAM_FONT'; font-size:0.85em; }   /* Samaritan glyphs run large; scale down a touch */
   .mname .samf{ font-size:0.72em; }                     /* month name in Samaritan: a touch smaller */
-  .samdot{ font-style:normal; font-family:initial; color:var(--accent); margin:0 .05em; vertical-align:0.18em; }
+  .samdot{ font-style:normal; font-family:initial; color:var(--accent); margin:0 .05em; vertical-align:middle; }
   :root{
     --bg:#f4f1ea; --card:#fffdf7; --ink:#2b2620; --muted:#8a8073;
     --accent:#8a6d3b; --accent2:#735a30; --soft:#efe6d3; --line:#e3dac8;
@@ -194,7 +194,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
     /* Samaritan glyphs via the app's already-loaded web font — no system install needed to print */
     #print-don .samx,#print-don td.samx{font-family:'SAM_FONT',Arial;font-size:12pt}
     #print-don .num,#print-don .modheb{font-family:Arial}
-    #print-don .dot{font-family:Arial;font-style:normal;color:#8a6d3b;margin:0 1px;vertical-align:.18em}
+    #print-don .dot{font-family:Arial;font-style:normal;color:#8a6d3b;margin:0 1px;vertical-align:middle}
   }
 
   .bar{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;
@@ -2530,7 +2530,7 @@ async function init(){
       table{width:100%;border-collapse:collapse;table-layout:fixed} thead{display:table-header-group}
       th,td{border:1px solid #999;text-align:center;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere}
       th{background:#efe6d3;color:#735a30}
-      .num{font-family:Arial} .dot{font-family:Arial;font-style:normal;color:#8a6d3b;margin:0 1px;vertical-align:0.18em}
+      .num{font-family:Arial} .dot{font-family:Arial;font-style:normal;color:#8a6d3b;margin:0 1px;vertical-align:middle}
       .samx{font-family:'Ben_nor_m',Arial} .modheb{font-family:Arial}
       /* donation table: 12pt numbers/Hebrew, 11pt Samaritan, exact 16pt line spacing; centered on page */
       .tbl{font-size:12pt;margin-left:auto;margin-right:auto} .tbl th,.tbl td{padding:0 4px;line-height:16pt;mso-line-height-rule:exactly}
