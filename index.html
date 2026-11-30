@@ -463,7 +463,29 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
      On a narrow screen the bar keeps that corner free, and a window always opens below it. The
      room is a little wider than the arrow: the app may show this page scaled by its type size. */
   @media (max-width:900px){ html.in-app .bar{padding-right:60px} }
+  @media (min-width:901px){ html.in-app .bar{padding-left:50px;padding-right:50px} }
   html.in-app .modal{padding-top:62px}
+  /* The page's own way back, inside the app only: a round arrow in the top RIGHT corner of the
+     control bar. The bar is sticky, so the arrow stays with it, folded or open. The app, told of it
+     ({avney:'ready',arrow:true}), puts its own arrow away. Outside a frame it does not exist. */
+  .app-back{display:none}
+  html.in-app .app-back{display:flex;position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;
+    align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--accent);
+    background:var(--card);color:var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);
+    touch-action:manipulation}
+  html.in-app .app-back:hover{background:var(--soft)}
+  html.in-app[dir="ltr"] .app-back svg{transform:scaleX(-1)}   /* → right to left, ← left to right */
+  /* inside the app the facts page is laid OVER the calendar (see openFacts); its way back is up here. The
+     words stay tappable where an older app still stands its own arrow over the corner. */
+  .facts-over{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg)}
+  .facts-head{display:flex;direction:rtl;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
+  .facts-back{display:inline-flex;align-items:center;gap:8px;padding:0;border:none;background:none;cursor:pointer;
+    font:inherit;font-size:.9rem;font-weight:700;color:var(--accent);touch-action:manipulation}
+  .facts-back i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+    border:1.5px solid var(--accent);background:var(--card)}
+  html[dir="ltr"] .facts-back svg{transform:scaleX(-1)}
+  .facts-over iframe{flex:1 1 auto;width:100%;min-height:0;border:0}
+  @media print{ .facts-over{display:none} }
 
   /* ---------- Responsive: tablets ---------- */
   @media (max-width:760px){
@@ -564,6 +586,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   </header>
 
   <div class="bar">
+    <button type="button" id="appBack" class="app-back" title="חזרה" aria-label="חזרה"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     <div class="bar-main">
     <span class="bar-group primary">
       <button class="nav" id="prev" title="שנה קודמת">▶</button>
@@ -1144,6 +1167,7 @@ function translateUI(){
   const fb=document.getElementById('month-filter-btn'), cb=document.getElementById('clear-filter');
   if(fb) fb.title=t('filter').replace(/\s*▾\s*/,''); if(cb) cb.title=t('clear_filter');
   const di=document.getElementById('date-input'); if(di) di.placeholder=t('date_ph');
+  const ab=document.getElementById('appBack'); if(ab){ ab.title={he:'חזרה',en:'Back',ar:'رجوع'}[LANG]||'חזרה'; ab.setAttribute('aria-label',ab.title); }
   set('date-go','show'); set('more-btn','more');
   set('moadim','m_moadim'); set('notif','m_notif'); set('print','m_print'); set('ics','m_sync'); set('share','m_share');
   set('shortcut','m_install'); set('colors','m_colors');
@@ -2008,7 +2032,8 @@ function setupCommunity(){
     if(v.webkitEnterFullscreen){ try{ v.webkitEnterFullscreen(); }catch(e){} }  // iOS Safari native fullscreen
   };
   document.getElementById('video-modal').addEventListener('click',e=>{ if(e.target.id==='video-modal') closeVideo(); });
-  document.getElementById('ham-facts').onclick=()=>{ closeMenus(); location.href='facts.html'; };
+  // in a frame this document must never navigate (not even location.replace): see openFacts
+  document.getElementById('ham-facts').onclick=()=>{ closeMenus(); if(IN_FRAME) openFacts(); else location.href='facts.html'; };
   document.getElementById('ham-help').onclick=()=>{ closeMenus(); document.getElementById('help-modal').hidden=false; };
   document.getElementById('help-close').onclick=()=>{ document.getElementById('help-modal').hidden=true; };
   // Gregorian-month view toggle
@@ -2127,7 +2152,7 @@ function shareLink(channel){
   if(channel==='wa'){ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener'); }
   else {
     const subj=`הלוח העברי השומרוני — שנת ${yc?yc.canaan_year:''} לכניסה לארץ הקדושה (לועזי ${g})`;
-    location.href=`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text+'\n\nהערה: לוח זה אינו תחליף לחשבון הקשט המופץ ע"י הכהן הגדול.')}`;
+    location.replace(`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text+'\n\nהערה: לוח זה אינו תחליף לחשבון הקשט המופץ ע"י הכהן הגדול.')}`);
   }
 }
 function _loadH2C(){
@@ -2162,7 +2187,7 @@ async function shareImage(channel){
       if(channel==='wa'){
         window.open('https://wa.me/?text='+encodeURIComponent(text+'\n(צרפו את התמונה שהורדה זה עתה)'),'_blank','noopener');
       } else if(channel==='mail'){
-        location.href=`mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(text+'\nצרפו את תמונת הלוח שהורדה זה עתה.\n\nצפייה בלוח: '+link)}`;
+        location.replace(`mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(text+'\nצרפו את תמונת הלוח שהורדה זה עתה.\n\nצפייה בלוח: '+link)}`);
       }
       dialog({ title:'בוצע', html:'תמונת הלוח ירדה ונפתח חלון השליחה — <b>צרפו את התמונה שהורדה</b> להודעה.',
         buttons:[{label:'סגור',primary:true}] });
@@ -2174,6 +2199,7 @@ async function shareImage(channel){
 }
 
 async function init(){
+  setDowFreeze(true, true);   // the weekday bar opens frozen; the button releases it
   setMode('greg');
   const now=new Date().getFullYear();
   let start=Math.min(Math.max(now,INDEX.greg_range[0]),INDEX.greg_range[1]);
@@ -2294,7 +2320,7 @@ async function init(){
   document.getElementById('zoomout').onclick=()=>{ if(dowFrozen){ toast('לא ניתן להקטין בזמן הקפאת סרגל הימים — בטלו את ההקפאה תחילה.'); return; } zoom=Math.max(0.6,zoom-0.1);applyZoom();};
 
   // ---- freeze the weekday bar (toggle). Locks zoom + view-switch while active. ----
-  function setDowFreeze(on){
+  function setDowFreeze(on, quiet){
     dowFrozen=on;
     document.body.classList.toggle('dow-frozen',on);
     const btn=document.getElementById('freeze-dow');
@@ -2305,7 +2331,7 @@ async function init(){
       if(on) el.setAttribute('disabled','disabled'); else el.removeAttribute('disabled');
     });
     if(on){ layoutDowFreeze(); requestAnimationFrame(layoutDowFreeze);   // sync (reads post-reflow rects) + rAF safety net
-      toast('סרגל הימים קובע בראש המסך. לשינוי גודל או תצוגה — בטלו תחילה את ההקפאה.'); }
+      if(!quiet) toast('סרגל הימים קובע בראש המסך. לשינוי גודל או תצוגה — בטלו תחילה את ההקפאה.'); }
     else { document.getElementById('dow-freeze').innerHTML=''; }
   }
   document.getElementById('freeze-dow').onclick=()=>setDowFreeze(!dowFrozen);
@@ -2734,6 +2760,101 @@ async function init(){
   document.getElementById('exp-excel').onclick=()=>chooseFormat('excel');
   setupCommunity();
 }
+
+// ================= one step back, inside the app "אבני שהם" (a frame from another site) =================
+// The app cannot reach into this page, so it asks: {avney:'step', id} -> exactly ONE topmost open
+// thing is closed, and the answer {avney:'stepped', id, handled} goes back at once. handled:false
+// (nothing was open) lets the app leave the calendar.
+const IN_FRAME = window.top !== window.self;
+const tellApp = m => window.parent.postMessage(m,'*');        // nothing private is ever in these
+
+// The facts page, inside the app: laid over the calendar in a frame of its own, because this document
+// must stay where it is. After a navigation, even location.replace, the app's older history entries
+// still point at the page before, and its next Back walks this frame there. The frame is made anew on
+// every opening, under a name of its own, and removed on closing; it is never given a second address.
+let factsBox=null, factsCount=0;
+function openFacts(){
+  if(factsBox) return;
+  const box=document.createElement('div'); box.className='facts-over'; box.id='factsOver';
+  box.innerHTML='<div class="facts-head"><button type="button" class="facts-back" id="factsBack"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i><span></span></button></div>';
+  const back=box.querySelector('button');
+  back.querySelector('span').textContent={he:'חזרה ללוח',en:'Back to the calendar',ar:'العودة إلى التقويم'}[LANG]||'חזרה ללוח';
+  back.dir = LANG==='en' ? 'ltr' : 'rtl';
+  back.onclick=e=>{ e.stopPropagation(); closeFacts(); };
+  const f=document.createElement('iframe');
+  f.name='sam-facts-'+Date.now()+'-'+(++factsCount);
+  f.title=document.getElementById('ham-facts').textContent;
+  f.src='facts.html';                                         // set before it enters the page: its first address is no history entry
+  f.addEventListener('load', ()=>{ try{                       // touches in there are touches of this page, as far as the app is concerned
+    ['pointerup','keydown'].forEach(ev=>f.contentWindow.addEventListener(ev, e=>{ if(e.isTrusted) tellApp({avney:'touch'}); }, true));
+  }catch(e){} });
+  box.appendChild(f); document.body.appendChild(box);
+  document.documentElement.style.overflow='hidden';           // the calendar underneath keeps its place
+  factsBox=box;
+}
+function closeFacts(){
+  if(!factsBox) return;
+  factsBox.remove(); factsBox=null;
+  document.documentElement.style.overflow='';
+}
+// what facts.html calls when it stands in that frame: its own links act here, nothing navigates
+if(IN_FRAME) window.samFacts={ close:()=>setTimeout(closeFacts,0), goto:date=>setTimeout(()=>{ closeFacts(); gotoResult(date); },0) };
+
+function stepBack(){
+  const el=id=>document.getElementById(id);
+  const shown=n=>!!n && !n.hidden && getComputedStyle(n).display!=='none';
+  // 0. the facts page, laid over everything
+  if(factsBox){ closeFacts(); return true; }
+  // 1. the video on the whole screen
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document); if(p&&p.catch) p.catch(()=>{});
+    return true;
+  }
+  const vid=el('tutorial-video');
+  if(vid && vid.webkitDisplayingFullscreen && vid.webkitExitFullscreen){ vid.webkitExitFullscreen(); return true; }   // iOS
+  // 2. windows: the one painted on top — the higher z-index, and of equals the later in the page
+  const wins=[...document.querySelectorAll('.modal')].filter(shown);
+  if(wins.length){
+    const z=n=>parseInt(getComputedStyle(n).zIndex,10)||0;
+    wins.sort((a,b)=> (z(a)-z(b)) || ((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1));
+    const w=wins[wins.length-1];
+    // windows with something to undo are closed through their own ✕ handler (called directly, so the
+    // press does not also reach the page's "click outside closes the menus"). A dialog's buttons are
+    // never pressed: going back chooses nothing.
+    const own={'color-modal':'colors-close','video-modal':'video-close','cevt-modal':'cevt-close'}[w.id];
+    if(own && el(own).onclick) el(own).onclick();
+    w.hidden=true;
+    return true;
+  }
+  // 3. the ☰ menu (hidden by CSS under a window, so only reached when none is open)
+  const ham=el('ham-menu'), sub=el('ham-more-sub');
+  if(shown(ham)){
+    if(!sub.hidden) sub.hidden=true; else ham.hidden=true;
+    return true;
+  }
+  // 4. the bar's two floating lists. They live inside the bar, so they are painted under 2 and 3.
+  const more=el('more-menu');
+  if(shown(more)){
+    more.hidden=true;
+    if(!document.body.classList.contains('bar-collapsed')) return true;
+    // a folded bar had already made it invisible: put it away without spending the press
+  }
+  const filt=el('month-filter-panel');
+  if(shown(filt)){ filt.hidden=true; return true; }
+  return false;
+}
+if(IN_FRAME){
+  window.addEventListener('message', e=>{
+    const d=e.data;
+    if(e.source!==window.parent || !d || d.avney!=='step') return;
+    let handled=false; try{ handled=stepBack(); }catch(err){ console.error(err); }
+    window.parent.postMessage({avney:'stepped', id:d.id, handled}, e.origin==='null'?'*':e.origin);
+  });
+  ['pointerup','keydown'].forEach(ev=>window.addEventListener(ev, e=>{ if(e.isTrusted) tellApp({avney:'touch'}); }, true));
+  document.getElementById('appBack').onclick=e=>{ e.stopPropagation(); if(!stepBack()) tellApp({avney:'leave'}); };
+  tellApp({avney:'ready', arrow:true});
+}
+
 init();
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

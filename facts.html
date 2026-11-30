@@ -36,6 +36,7 @@
   .big{font-size:1.05rem;font-weight:700;color:var(--accent)}
   a{color:#0e7aa0}
   @media print{.back,.toc{display:none}}
+  html.in-overlay .top{display:none}
 </style>
 </head>
 <body>
@@ -136,5 +137,22 @@
 זו שגיאת העתקה מה־PDF. אחרי תיקונה גם הם זהים ללוח.</p>
 <p class="note">הלוח של עזיז מכסה רק את השנים 2009–2100. העובדות שמחוץ לטווח הזה, וקריאת הפרשות (בן פרת), נבדקו רק מול נתוני הלוח עצמו.</p></section>
 </div>
+<script>
+(function(){
+  if(window.top===window.self) return;
+  var cal=null; try{ cal=window.parent.samFacts; }catch(e){}
+  if(!cal) return;
+  document.documentElement.classList.add('in-overlay');
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a || a.target==='_blank') return;
+    var h=a.getAttribute('href');
+    e.preventDefault();
+    if(h.charAt(0)==='#'){ var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView(); }
+    else if(h.indexOf('index.html#goto=')===0) cal.goto(h.split('goto=')[1]);
+    else if(h.indexOf('index.html')===0) cal.close();
+  });
+})();
+</script>
 </body>
 </html>

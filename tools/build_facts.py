@@ -95,6 +95,28 @@ css = '''
   .big{font-size:1.05rem;font-weight:700;color:var(--accent)}
   a{color:#0e7aa0}
   @media print{.back,.toc{display:none}}
+  html.in-overlay .top{display:none}
+'''
+
+# Inside the app "אבני שהם" the calendar lays this page over itself in a frame (openFacts in index.html,
+# which carries the way back). Nothing here may navigate or add a history entry: contents links scroll,
+# date links and the way back are handed to the calendar. Opened on its own, the page is untouched.
+frame_js = r'''
+(function(){
+  if(window.top===window.self) return;
+  var cal=null; try{ cal=window.parent.samFacts; }catch(e){}
+  if(!cal) return;
+  document.documentElement.classList.add('in-overlay');
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a || a.target==='_blank') return;
+    var h=a.getAttribute('href');
+    e.preventDefault();
+    if(h.charAt(0)==='#'){ var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView(); }
+    else if(h.indexOf('index.html#goto=')===0) cal.goto(h.split('goto=')[1]);
+    else if(h.indexOf('index.html')===0) cal.close();
+  });
+})();
 '''
 
 S = []   # sections: (id, title, html)
@@ -314,6 +336,7 @@ html = f'''<!DOCTYPE html>
 <nav class="toc">{toc}</nav>
 {body}
 </div>
+<script>{frame_js}</script>
 </body>
 </html>
 '''
