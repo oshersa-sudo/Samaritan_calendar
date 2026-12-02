@@ -236,6 +236,41 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   #pv-scale{transform-origin:top center}
   .pv-page{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25);box-sizing:border-box}
   .pv-cap{font-size:12px;color:var(--muted)}
+  #pv-wrap{position:relative;cursor:zoom-in}
+  .pv-zoom{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:none;
+    background:rgba(40,35,28,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .pv-zoom:hover{background:rgba(40,35,28,.9)}
+  /* fullscreen preview gallery (opened by the magnifier) */
+  #pv-full{position:fixed;inset:0;z-index:80;background:rgba(25,22,17,.92);overflow:auto;padding:46px 10px 24px;display:none}
+  #pv-full.on{display:block}
+  #pv-full .pvf-pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+  #pv-full .pv-page{box-shadow:0 3px 18px rgba(0,0,0,.5)}
+  #pv-full .pvf-close{position:fixed;top:10px;left:12px;z-index:82;width:38px;height:38px;border-radius:50%;border:none;
+    background:#fff;color:#2b2620;font-size:20px;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+  #pv-full .pvf-cap{position:fixed;top:14px;right:16px;z-index:82;color:#f2e8d5;font-weight:700;font-size:14px}
+  /* ---- print cover page ("אבני שהם" title page) — the leading page of every print ---- */
+  .pscope .pcal-cover{page:cover;--cvu:2.1mm;box-sizing:border-box;background:#1b3360;color:#e9e2cf;overflow:hidden;
+    padding:6mm;display:flex;flex-direction:row;align-items:stretch;justify-content:center;break-after:page;page-break-after:always}
+  .pcal-cover .cv-frame{position:relative;flex:1 1 auto;border:2px solid #c6a04b;
+    box-shadow:inset 0 0 0 4px #1b3360, inset 0 0 0 5.5px #c6a04b;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7% 8%;gap:0}
+  .pcal-cover .cv-star{position:absolute;color:#d8b96c;font-size:22px;line-height:1}
+  .pcal-cover .cv-star.tl{top:-11px;right:-11px}.pcal-cover .cv-star.tr{top:-11px;left:-11px}
+  .pcal-cover .cv-star.bl{bottom:-11px;right:-11px}.pcal-cover .cv-star.br{bottom:-11px;left:-11px}
+  .pcal-cover .cv-title{font-size:calc(var(--cvu)*7.2);font-weight:900;color:#dcbf74;letter-spacing:.06em;margin:0;line-height:1.1;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+  .pcal-cover .cv-rule{display:flex;align-items:center;justify-content:center;gap:calc(var(--cvu)*1);color:#c6a04b;width:62%;margin:calc(var(--cvu)*1.4) 0}
+  .pcal-cover .cv-rule::before,.pcal-cover .cv-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#c6a04b,transparent)}
+  .pcal-cover .cv-rule span{color:#d8b96c;font-size:calc(var(--cvu)*1.6)}
+  .pcal-cover .cv-sub1{font-size:calc(var(--cvu)*2.7);color:#e9e2cf;font-weight:600;margin:calc(var(--cvu)*0.6) 0 0}
+  .pcal-cover .cv-sub2{font-size:calc(var(--cvu)*3.3);color:#dcbf74;font-weight:800;margin:calc(var(--cvu)*1.2) 0 0}
+  .pcal-cover .cv-years{font-size:calc(var(--cvu)*4.4);color:#dcbf74;font-weight:900;direction:ltr;margin:calc(var(--cvu)*0.5) 0}
+  .pcal-cover .cv-sub3{font-size:calc(var(--cvu)*2.5);color:#e9e2cf;margin:calc(var(--cvu)*0.3) 0}
+  .pcal-cover .cv-url{font-size:calc(var(--cvu)*1.95);color:#cdbf9c;letter-spacing:.05em;margin:calc(var(--cvu)*1) 0 calc(var(--cvu)*1.6)}
+  .pcal-cover .cv-qrs{display:flex;direction:ltr;gap:calc(var(--cvu)*7);justify-content:center;margin-top:calc(var(--cvu)*0.5)}
+  .pcal-cover .cv-qr{display:flex;flex-direction:column;align-items:center;gap:calc(var(--cvu)*0.6)}
+  .pcal-cover .cv-qr img{width:calc(var(--cvu)*16);height:auto;border:calc(var(--cvu)*0.5) solid #c6a04b;border-radius:calc(var(--cvu)*1);background:#fff;padding:calc(var(--cvu)*0.4)}
+  .pcal-cover .cv-qr .l1{font-size:calc(var(--cvu)*1.7);color:#cdbf9c}
+  .pcal-cover .cv-qr .l2{font-size:calc(var(--cvu)*2.3);color:#dcbf74;font-weight:800}
   .prcfg{display:flex;flex-direction:column;gap:9px;text-align:right}
   .prcfg .prrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
   .prcfg .prrow>span:first-child{min-width:7.5em;font-weight:700;color:var(--accent)}
@@ -732,13 +767,17 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
             <div class="pm-row"><span class="lbl">תבנית</span><select id="pm-pal"></select></div>
           </div>
           <div class="pm-preview">
-            <div id="pv-wrap"><div id="pv-scale"><div id="pv-page" class="pscope pv-page"></div></div></div>
+            <div id="pv-wrap" title="לחצו להגדלה">
+              <button type="button" class="pv-zoom" id="pv-zoom" title="הגדלה" aria-label="הגדלה"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+              <div id="pv-scale"><div id="pv-page" class="pscope pv-page"></div></div>
+            </div>
             <div class="pv-cap" id="pv-cap">תצוגה מקדימה · עמוד 1</div>
           </div>
         </div>
       </div>
     </div>
   </div>
+  <div id="pv-full"><button type="button" class="pvf-close" id="pvf-close" aria-label="סגור">✕</button><div class="pvf-cap" id="pvf-cap"></div><div class="pvf-pages" id="pvf-pages"></div></div>
   <div class="year-nav-foot" id="yearNavFoot" hidden>
     <button class="ynf-btn" id="ynfPrev" type="button"></button>
     <button class="ynf-btn" id="ynfNext" type="button"></button>
@@ -2458,6 +2497,30 @@ async function init(){
     const land=state.orient==='landscape'; let [pw,ph]=PAGE_SIZES[state.pageSize]||PAGE_SIZES.A4;
     if(land){ const t=pw; pw=ph; ph=t; } return {pw,ph};
   }
+  // year range shown on the cover, left-to-right (e.g. "השנים 3665 – 3670", or "שנת 3665" for one)
+  function yearRangeLabel(months){
+    if(!months.length) return '';
+    let lo=Infinity, hi=-Infinity;
+    for(const x of months){ lo=Math.min(lo,x.entryY); hi=Math.max(hi,x.entryY); }
+    return lo===hi ? ('שנת '+lo) : ('השנים '+lo+' – '+hi);
+  }
+  // the leading cover page of every print — dynamic year range taken from the printed months
+  function coverHTML(months){
+    return `<div class="pcal-page pcal-cover"><div class="cv-frame">`+
+      `<span class="cv-star tl">✦</span><span class="cv-star tr">✦</span><span class="cv-star bl">✦</span><span class="cv-star br">✦</span>`+
+      `<div class="cv-title">אבני · שהם</div>`+
+      `<div class="cv-rule"><span>✦</span></div>`+
+      `<div class="cv-sub1">האפליקציה של התורה השומרונית הישראלית</div>`+
+      `<div class="cv-rule"><span>◆</span></div>`+
+      `<div class="cv-sub2">לוח השנה העברי השומרוני – חשבן קשטה</div>`+
+      `<div class="cv-years">${yearRangeLabel(months)}</div>`+
+      `<div class="cv-sub3">לכניסת בני ישראל לארץ כנען</div>`+
+      `<div class="cv-url">www.The-Samaritans.net</div>`+
+      `<div class="cv-qrs">`+
+        `<div class="cv-qr"><img src="qr-appstore.png" alt="App Store"><div class="l1">להורדה מרשת</div><div class="l2">App Store</div></div>`+
+        `<div class="cv-qr"><img src="qr-googleplay.png" alt="Google Play"><div class="l1">להורדה מחנות</div><div class="l2">Google Play</div></div>`+
+      `</div></div></div>`;
+  }
   function pcalPagesHTML(months, state){
     const land=state.orient==='landscape';
     const [rows,cols]=({1:[1,1],2:land?[1,2]:[2,1],3:land?[1,3]:[3,1],4:[2,2]})[state.perPage]||[1,1];
@@ -2482,7 +2545,8 @@ async function init(){
   function fitScope(root, state){
     const {pw,ph}=pageDims(state);
     const cwmm=Math.max(40, pw-state.ml-state.mr), chmm=Math.max(40, ph-state.mt-state.mb);
-    root.querySelectorAll('.pcal-page').forEach(p=>{ p.style.width=cwmm+'mm'; p.style.height=chmm+'mm'; });
+    root.querySelectorAll('.pcal-cover').forEach(c=>{ c.style.width=pw+'mm'; c.style.height=ph+'mm'; c.style.setProperty('--cvu',(pw/100)+'mm'); });   // cover = full page; 1 cvu = 1% of page width
+    root.querySelectorAll('.pcal-page:not(.pcal-cover)').forEach(p=>{ p.style.width=cwmm+'mm'; p.style.height=chmm+'mm'; });
     void root.offsetHeight;
     const cell=root.querySelector('.pcal-cell');
     if(cell){
@@ -2519,20 +2583,37 @@ async function init(){
     const paneW=250, s=paneW/(pw*MM);
     sc.style.width=(pw*MM)+'px'; sc.style.height=(ph*MM)+'px'; sc.style.transform=`scale(${s})`;
     wrap.style.width=(pw*MM*s)+'px'; wrap.style.height=(ph*MM*s)+'px';
-    const total=Math.max(1, Math.ceil(pmMonths.length/state.perPage));
-    document.getElementById('pv-cap').textContent = pmMonths.length ? `תצוגה מקדימה · עמוד 1 מתוך ${total}` : 'אין חודשים בטווח שנבחר';
+    const total=Math.max(1, Math.ceil(pmMonths.length/state.perPage))+1;   // +1 = cover
+    document.getElementById('pv-cap').textContent = pmMonths.length ? `תצוגה מקדימה · ${total} עמ' (כולל שער) · 🔍 להגדלה` : 'אין חודשים בטווח שנבחר';
   }
+  // full-screen gallery of ALL print pages (cover + every month), opened by the magnifier
+  function openPreviewFull(){
+    if(!pmMonths.length) return;
+    const st=pmRead(), full=document.getElementById('pv-full'), pages=document.getElementById('pvf-pages');
+    full.classList.add('on');
+    pages.className='pvf-pages pscope';
+    pages.innerHTML = coverHTML(pmMonths)+pcalPagesHTML(pmMonths, st);
+    pages.style.zoom='';
+    applyScopeVars(pages, st);
+    fitScope(pages, st);                                 // pages visible at real mm size; measure + fit months
+    const {pw}=pageDims(st);
+    const paneW=Math.min(window.innerWidth-28, 900);
+    pages.style.zoom = paneW/(pw*MM);                    // shrink the whole gallery to fit the viewport width (zoom reflows, so scrolling is correct)
+    document.getElementById('pvf-cap').textContent = `${pages.children.length} עמודים (כולל שער)`;
+  }
+  function closePreviewFull(){ const f=document.getElementById('pv-full'); f.classList.remove('on'); document.getElementById('pvf-pages').innerHTML=''; }
   async function doRangePrint(months, state){
     if(!months.length){ dialog({title:'אין חודשים בטווח', html:'לא נמצאו חודשים בטווח שבחרת. בדוק את החודשים והשנים.', buttons:[{label:'סגור',primary:true}]}); return; }
     const pc=document.getElementById('print-cal');
     document.body.appendChild(pc);                        // direct <body> child so print hiding works
-    pc.innerHTML=pcalPagesHTML(months, state);
+    pc.innerHTML=coverHTML(months)+pcalPagesHTML(months, state);   // cover is the leading page
     applyScopeVars(pc, state);
     pc.style.display='block'; pc.style.position='fixed'; pc.style.left='-20000px'; pc.style.top='0'; pc.style.visibility='hidden';
     try{ await document.fonts.ready; }catch(e){}
     const {pw,ph}=fitScope(pc, state);
     ['display','position','left','top','visibility'].forEach(p=>pc.style.removeProperty(p));   // keep the --hf/--sf/theme vars
-    document.getElementById('print-dyn').textContent=`@media print{@page{size:${pw}mm ${ph}mm;margin:${state.mt}mm ${state.mr}mm ${state.mb}mm ${state.ml}mm}}`;
+    // the month pages use the chosen margins; the cover gets its own full-bleed page (margin 0)
+    document.getElementById('print-dyn').textContent=`@media print{@page{size:${pw}mm ${ph}mm;margin:${state.mt}mm ${state.mr}mm ${state.mb}mm ${state.ml}mm}@page cover{size:${pw}mm ${ph}mm;margin:0}}`;
     document.body.classList.add('range-print');
     const cleanup=()=>{
       document.body.classList.remove('range-print');
@@ -2565,6 +2646,10 @@ async function init(){
     const close=()=>{ g('print-modal').hidden=true; document.body.classList.remove('modal-open'); };
     g('pm-close').onclick=close;
     g('pm-don').onclick=()=>{ close(); printDonation(); };
+    g('pv-zoom').onclick=e=>{ e.stopPropagation(); openPreviewFull(); };
+    g('pv-wrap').onclick=openPreviewFull;
+    g('pvf-close').onclick=closePreviewFull;
+    g('pv-full').onclick=e=>{ if(e.target.id==='pv-full') closePreviewFull(); };
     g('print-modal').onclick=e=>{ if(e.target.id==='print-modal') close(); };
     g('pm-print').onclick=async()=>{ const st=pmRead(); const months=await collectRangeMonths(st.sy,st.sm,st.ey,st.em); close(); doRangePrint(months, st); };
     g('print-modal').hidden=false; document.body.classList.add('modal-open');

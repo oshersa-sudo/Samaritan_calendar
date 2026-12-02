@@ -1,6 +1,6 @@
 // Minimal service worker — required for "install app" on mobile, plus light offline caching.
-const CACHE = 'shomron-luach-v46';
-const SHELL = ['./', 'index.html', 'Sam_font.ttf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'facts.html'];
+const CACHE = 'shomron-luach-v47';
+const SHELL = ['./', 'index.html', 'Sam_font.ttf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'facts.html', 'qr-appstore.png', 'qr-googleplay.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
