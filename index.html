@@ -174,29 +174,68 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
     .month{break-before:auto}
   }
   /* ---- range calendar print: only the main title + month rectangles; fixed page size, measured fit ---- */
+  /* .pscope wraps BOTH the print output (#print-cal) and the live preview page (.pv-page) */
   #print-cal{display:none}
   @media print{
     body.range-print > *:not(#print-cal){display:none!important}
     body.range-print #print-cal{display:block!important}
     body.range-print .print-footer{display:none!important}
   }
-  /* structural styles apply whenever #print-cal is shown (measurement + print) */
-  #print-cal .pcal-page{box-sizing:border-box;overflow:hidden;background:#fff;display:flex;flex-direction:column;
-    padding:8mm 7mm 6mm;break-after:page;page-break-after:always;break-inside:avoid}
-  #print-cal .pcal-page:last-child{break-after:auto;page-break-after:auto}
-  #print-cal .pcal-title{flex:0 0 auto;text-align:center;margin:0 0 2mm}
-  #print-cal .pcal-title b{display:block;font-size:12pt;color:var(--accent);font-weight:800;line-height:1.05}
-  #print-cal .pcal-title span{font-size:7.5pt;color:var(--muted);letter-spacing:.04em}
-  #print-cal .pcal-grid{flex:1 1 auto;display:grid;gap:4mm;min-height:0}
-  #print-cal .pcal-cell{overflow:hidden;min-width:0;min-height:0;position:relative}
-  #print-cal .pcal-cell .month{transform-origin:top center;box-shadow:none;border:1pt solid #2b2620;margin:0;
+  .pscope{--hf:1;--sf:1}
+  .pscope .pcal-page{box-sizing:border-box;overflow:hidden;background:#fff;display:flex;flex-direction:column;
+    padding:0;break-after:page;page-break-after:always;break-inside:avoid}
+  .pscope .pcal-page:last-child{break-after:auto;page-break-after:auto}
+  .pscope .pcal-title{flex:0 0 auto;text-align:center;margin:0 0 2mm}
+  .pscope .pcal-title b{display:block;font-size:12pt;color:var(--accent);font-weight:800;line-height:1.05}
+  .pscope .pcal-title span{font-size:7.5pt;color:var(--muted);letter-spacing:.04em}
+  .pscope .pcal-grid{flex:1 1 auto;display:grid;gap:4mm;min-height:0}
+  .pscope .pcal-cell{overflow:hidden;min-width:0;min-height:0;position:relative}
+  .pscope .pcal-cell .month{transform-origin:top center;box-shadow:none;border:1pt solid #2b2620;margin:0;
     background:var(--card);display:block}
-  #print-cal .pcal-foot{flex:0 0 auto;text-align:center;font-size:8pt;color:#555;border-top:.5pt solid #999;
+  .pscope .pcal-foot{flex:0 0 auto;text-align:center;font-size:8pt;color:#555;border-top:.5pt solid #999;
     padding-top:1.5mm;margin-top:2mm}
-  #print-cal .month .grid{background:transparent;gap:0;padding:0}
-  #print-cal .month .cell{border:.5pt solid #2b2620}
-  #print-cal .month .wdrow{border-bottom:1pt solid #2b2620}
-  #print-cal .month .wdrow div{border-inline-start:.5pt solid #2b2620}
+  .pscope .month .grid{background:transparent;gap:0;padding:0}
+  .pscope .month .cell{border:.5pt solid #2b2620}
+  .pscope .month .wdrow{border-bottom:1pt solid #2b2620}
+  .pscope .month .wdrow div{border-inline-start:.5pt solid #2b2620}
+  /* Hebrew font-size multiplier (--hf) and Samaritan font-size multiplier (--sf) */
+  .pscope .month .cell{font-size:calc(.82rem*var(--hf))}
+  .pscope .month .cell .hd{font-size:calc(1.02rem*var(--hf))}
+  .pscope .month .cell .gd{font-size:calc(.86rem*var(--hf))}
+  .pscope .month .cell .fest .f{font-size:calc(.74rem*var(--hf))}
+  .pscope .month .cell .fest .f.period{font-size:calc(.66rem*var(--hf))}
+  .pscope .month .cell .fest .f.community,.pscope .month .cell .fest .f.rosh,.pscope .month .cell .fest .f.private,.pscope .month .cell .fest .f.hijri,.pscope .month .cell .fest .samstart{font-size:calc(.6rem*var(--hf))}
+  .pscope .month .cell .fest .f.eclipse{font-size:calc(.62rem*var(--hf))}
+  .pscope .month .cell .fest .gmonth{font-size:calc(.74rem*var(--hf))}
+  .pscope .month .cell .sun{font-size:calc(.64rem*var(--hf))}
+  .pscope .month .cell .syr{font-size:calc(.92rem*var(--hf))}
+  .pscope .month .cell .syr .syr-lbl{font-size:calc(.56rem*var(--hf))}
+  .pscope .month .cell .period{font-size:calc(.58rem*var(--hf))}
+  .pscope .month .mhead .canaan{font-size:calc(.74rem*var(--hf))}
+  .pscope .month .mhead .mname{font-size:calc(1.18rem*var(--hf))}
+  .pscope .month .mhead .greg,.pscope .month .mhead .idx{font-size:calc(.74rem*var(--hf))}
+  .pscope .month .mhead .briah,.pscope .month .mhead .hijri{font-size:calc(.6rem*var(--hf))}
+  .pscope .month .mhead .molad{font-size:calc(.78rem*var(--hf))}
+  .pscope .month .mhead .molad .mlabel{font-size:calc(.66rem*var(--hf))}
+  .pscope .samf{font-size:calc(.85em*var(--sf))}
+  .pscope .mname .samf{font-size:calc(.72em*var(--sf))}
+  /* ---- print modal: controls + live preview, side by side ---- */
+  #print-modal .modal-box{max-width:940px}
+  .pm-layout{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .pm-controls{flex:1 1 360px;min-width:300px;display:flex;flex-direction:column;gap:8px;text-align:right}
+  .pm-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}
+  .pm-row>span.lbl{min-width:6.5em;font-weight:700;color:var(--accent)}
+  .pm-controls select,.pm-controls input[type=number]{padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:13.5px}
+  .pm-controls input[type=number]{width:4.2em}
+  .pm-controls input[type=range]{flex:1 1 90px;min-width:90px}
+  .pm-rad{display:inline-flex;align-items:center;gap:3px;font-weight:500}
+  .pm-sub{font-weight:700;color:var(--muted);margin:4px 0 -2px;font-size:12px}
+  .pm-mgrid{display:grid;grid-template-columns:auto auto auto auto;gap:4px 6px;align-items:center}
+  .pm-preview{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+  #pv-wrap{background:#e8e3d8;border-radius:8px;padding:10px;overflow:hidden;display:flex;justify-content:center}
+  #pv-scale{transform-origin:top center}
+  .pv-page{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25);box-sizing:border-box}
+  .pv-cap{font-size:12px;color:var(--muted)}
   .prcfg{display:flex;flex-direction:column;gap:9px;text-align:right}
   .prcfg .prrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
   .prcfg .prrow>span:first-child{min-width:7.5em;font-weight:700;color:var(--accent)}
@@ -662,8 +701,44 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   <div id="dow-freeze" aria-hidden="true"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="print-don" aria-hidden="true"></div>
-  <div id="print-cal" aria-hidden="true"></div>
+  <div id="print-cal" class="pscope" aria-hidden="true"></div>
   <style id="print-dyn"></style>
+
+  <div id="print-modal" class="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><span>הדפסת לוח · הגדרות ותצוגה מקדימה</span>
+        <div class="modal-actions"><button class="act" id="pm-print">🖨 הדפס</button><button class="act" id="pm-don">פורמט תרומה</button><button class="act" id="pm-close">סגור</button></div>
+      </div>
+      <div class="modal-body">
+        <div class="pm-layout">
+          <div class="pm-controls">
+            <div class="pm-sub">טווח</div>
+            <div class="pm-row"><span class="lbl">מהחודש</span><select id="pm-sm"></select><span>שנה</span><input type="number" id="pm-sy"></div>
+            <div class="pm-row"><span class="lbl">עד החודש</span><select id="pm-em"></select><span>שנה</span><input type="number" id="pm-ey"></div>
+            <div class="pm-sub">פריסה</div>
+            <div class="pm-row"><span class="lbl">גודל דף</span><select id="pm-ps"></select><span>חודשים/עמוד</span><select id="pm-pp"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+            <div class="pm-row"><span class="lbl">כיוון</span><label class="pm-rad"><input type="radio" name="pm-or" value="portrait" checked> לאורך</label><label class="pm-rad"><input type="radio" name="pm-or" value="landscape"> לרוחב</label></div>
+            <div class="pm-sub">גופנים</div>
+            <div class="pm-row"><span class="lbl">פונט עברי</span><input type="range" id="pm-hf" min="0.7" max="1.6" step="0.05" value="1"><span id="pm-hfv">100%</span></div>
+            <div class="pm-row"><span class="lbl">פונט שומרוני</span><input type="range" id="pm-sf" min="0.7" max="1.8" step="0.05" value="1"><span id="pm-sfv">100%</span></div>
+            <div class="pm-sub">שולי הדף (מ״מ)</div>
+            <div class="pm-mgrid">
+              <span>עליון</span><input type="number" id="pm-mt" min="0" max="40" value="8">
+              <span>תחתון</span><input type="number" id="pm-mb" min="0" max="40" value="8">
+              <span>ימני</span><input type="number" id="pm-mr" min="0" max="40" value="7">
+              <span>שמאלי</span><input type="number" id="pm-ml" min="0" max="40" value="7">
+            </div>
+            <div class="pm-sub">צבעים</div>
+            <div class="pm-row"><span class="lbl">תבנית</span><select id="pm-pal"></select></div>
+          </div>
+          <div class="pm-preview">
+            <div id="pv-wrap"><div id="pv-scale"><div id="pv-page" class="pscope pv-page"></div></div></div>
+            <div class="pv-cap" id="pv-cap">תצוגה מקדימה · עמוד 1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="year-nav-foot" id="yearNavFoot" hidden>
     <button class="ynf-btn" id="ynfPrev" type="button"></button>
     <button class="ynf-btn" id="ynfNext" type="button"></button>
@@ -2376,98 +2451,124 @@ async function init(){
   }
   const PRINT_FOOT = '* בהר גריזים יש להוסיף כ-5 דקות לזמן השקיעה.';
   const PAGE_SIZES = { A4:[210,297], A3:[297,420], Letter:[216,279], Legal:[216,356] };   // mm, portrait
-  function renderPrintCal(months, perPage, title, land){
-    const [rows,cols] = ({1:[1,1], 2: land?[1,2]:[2,1], 3: land?[1,3]:[3,1], 4:[2,2]})[perPage] || [1,1];
+  const MM = 96/25.4;                                   // CSS px per mm at 96dpi
+  let pmMonths = [];                                    // months currently collected for the range (shared by preview + print)
+
+  function pageDims(state){
+    const land=state.orient==='landscape'; let [pw,ph]=PAGE_SIZES[state.pageSize]||PAGE_SIZES.A4;
+    if(land){ const t=pw; pw=ph; ph=t; } return {pw,ph};
+  }
+  function pcalPagesHTML(months, state){
+    const land=state.orient==='landscape';
+    const [rows,cols]=({1:[1,1],2:land?[1,2]:[2,1],3:land?[1,3]:[3,1],4:[2,2]})[state.perPage]||[1,1];
     let html='';
-    for(let i=0;i<months.length;i+=perPage){
-      html += `<div class="pcal-page">`+
-        `<div class="pcal-title"><b>${title}</b><span>אבני שהם</span></div>`+
+    for(let i=0;i<months.length;i+=state.perPage){
+      html+=`<div class="pcal-page"><div class="pcal-title"><b>${state.title}</b><span>אבני שהם</span></div>`+
         `<div class="pcal-grid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">`+
-        months.slice(i,i+perPage).map(x=>`<div class="pcal-cell">${monthCard(x.yc.canaan_year, x.cm, x.mo)}</div>`).join('')+
-        `</div>`+
-        `<div class="pcal-foot">${PRINT_FOOT}</div>`+
-      `</div>`;
+        months.slice(i,i+state.perPage).map(x=>`<div class="pcal-cell">${monthCard(x.yc.canaan_year,x.cm,x.mo)}</div>`).join('')+
+        `</div><div class="pcal-foot">${PRINT_FOOT}</div></div>`;
     }
-    document.getElementById('print-cal').innerHTML = html;
+    return html;
   }
-  // Size each page to the chosen paper and SCALE every month so it fits its cell exactly —
-  // a month (with all its content) must NEVER overflow onto another page.
-  function fitPrintPages(pageSize, land){
-    const pc = document.getElementById('print-cal');
-    let [w,h] = PAGE_SIZES[pageSize] || PAGE_SIZES.A4;
-    if(land){ const t=w; w=h; h=t; }
-    pc.querySelectorAll('.pcal-page').forEach(p=>{ p.style.width=w+'mm'; p.style.height=h+'mm'; });
-    // render off-screen (laid out, but invisible) so we can measure the cell + natural month height
-    pc.style.cssText = 'display:block;position:fixed;left:-20000px;top:0;visibility:hidden';
-    void pc.offsetHeight;
-    const cell = pc.querySelector('.pcal-cell');
-    const cw = cell.clientWidth, chv = cell.clientHeight;
-    // each month fills the cell WIDTH; measure the tallest, then shrink (never enlarge) so it also fits the HEIGHT
-    const months=[...pc.querySelectorAll('.pcal-cell .month')];
-    months.forEach(m=>{ m.style.transform=''; m.style.width=cw+'px'; });
-    void pc.offsetHeight;                                    // force reflow
-    let natH=0; months.forEach(m=>{ natH=Math.max(natH, m.offsetHeight); });
-    const scale = Math.min(1, chv/Math.max(natH,1)) * 0.95;   // fill width; shrink to fit height, with 5% headroom so no row is ever clipped
-    months.forEach(m=>{ m.style.transform=`scale(${scale})`; });
-    pc.style.cssText = '';                                   // hide again; @media print reveals it in place
-    return {w,h};
+  // scope a theme (palette) + the Hebrew/Samaritan font multipliers onto a .pscope root (print or preview)
+  function applyScopeVars(root, state){
+    THEME_VARS.forEach(v=>root.style.removeProperty(v));
+    if(state.palette) for(const k in state.palette.vars) root.style.setProperty(k, state.palette.vars[k]);
+    root.style.setProperty('--hf', state.hf);
+    root.style.setProperty('--sf', state.sf);
   }
-  async function doRangePrint(months, opts){
+  // size each .pcal-page to the content area (page minus margins) and scale every month so it fits its
+  // cell exactly — no month ever overflows. root must be laid out (visible/off-screen) when called.
+  function fitScope(root, state){
+    const {pw,ph}=pageDims(state);
+    const cwmm=Math.max(40, pw-state.ml-state.mr), chmm=Math.max(40, ph-state.mt-state.mb);
+    root.querySelectorAll('.pcal-page').forEach(p=>{ p.style.width=cwmm+'mm'; p.style.height=chmm+'mm'; });
+    void root.offsetHeight;
+    const cell=root.querySelector('.pcal-cell');
+    if(cell){
+      const cwpx=cell.clientWidth, chpx=cell.clientHeight;
+      const months=[...root.querySelectorAll('.pcal-cell .month')];
+      months.forEach(m=>{ m.style.transform=''; m.style.width=cwpx+'px'; });
+      void root.offsetHeight;
+      let natH=0; months.forEach(m=>natH=Math.max(natH, m.offsetHeight));
+      const scale=Math.min(1, chpx/Math.max(natH,1))*0.95;
+      months.forEach(m=>m.style.transform=`scale(${scale})`);
+    }
+    return {pw,ph};
+  }
+  function pmRead(){
+    const g=id=>document.getElementById(id); const pi=+g('pm-pal').value;
+    return {
+      sy:+g('pm-sy').value, sm:+g('pm-sm').value, ey:+g('pm-ey').value, em:+g('pm-em').value,
+      pageSize:g('pm-ps').value, perPage:+g('pm-pp').value,
+      orient:(document.querySelector('input[name=pm-or]:checked')||{}).value||'portrait',
+      palette: pi>=0?PALETTES[pi]:null, hf:+g('pm-hf').value, sf:+g('pm-sf').value,
+      mt:+g('pm-mt').value, mb:+g('pm-mb').value, mr:+g('pm-mr').value, ml:+g('pm-ml').value,
+      title:'הלוח העברי השומרוני'
+    };
+  }
+  // live preview: render page 1 at real size (with margins/fonts/theme), then scale it down into the pane
+  function renderPreview(state){
+    const pv=document.getElementById('pv-page'), sc=document.getElementById('pv-scale'), wrap=document.getElementById('pv-wrap');
+    const {pw,ph}=pageDims(state);
+    pv.style.width=pw+'mm'; pv.style.height=ph+'mm';
+    pv.style.padding=`${state.mt}mm ${state.mr}mm ${state.mb}mm ${state.ml}mm`;
+    pv.innerHTML = pmMonths.length ? pcalPagesHTML(pmMonths.slice(0,state.perPage), state) : '';
+    applyScopeVars(pv, state);
+    fitScope(pv, state);                                 // transform on the wrapper doesn't affect these measurements
+    const paneW=250, s=paneW/(pw*MM);
+    sc.style.width=(pw*MM)+'px'; sc.style.height=(ph*MM)+'px'; sc.style.transform=`scale(${s})`;
+    wrap.style.width=(pw*MM*s)+'px'; wrap.style.height=(ph*MM*s)+'px';
+    const total=Math.max(1, Math.ceil(pmMonths.length/state.perPage));
+    document.getElementById('pv-cap').textContent = pmMonths.length ? `תצוגה מקדימה · עמוד 1 מתוך ${total}` : 'אין חודשים בטווח שנבחר';
+  }
+  async function doRangePrint(months, state){
     if(!months.length){ dialog({title:'אין חודשים בטווח', html:'לא נמצאו חודשים בטווח שבחרת. בדוק את החודשים והשנים.', buttons:[{label:'סגור',primary:true}]}); return; }
-    captureDefaults();
-    const savedTheme = Object.fromEntries(THEME_VARS.map(v=>[v, document.documentElement.style.getPropertyValue(v)]));
-    if(opts.palette) applyTheme(opts.palette.vars);
-    document.body.appendChild(document.getElementById('print-cal'));   // direct <body> child so print hiding works
-    const land = opts.orient==='landscape';
-    renderPrintCal(months, opts.perPage, opts.title, land);
-    try{ await document.fonts.ready; }catch(e){}             // measure AFTER fonts load, or the month renders taller in print than measured
-    const dim = fitPrintPages(opts.pageSize, land);
-    // @page must match the chosen paper exactly, with no extra margin (we pad inside .pcal-page)
-    document.getElementById('print-dyn').textContent = `@media print{@page{size:${dim.w}mm ${dim.h}mm;margin:0}}`;
+    const pc=document.getElementById('print-cal');
+    document.body.appendChild(pc);                        // direct <body> child so print hiding works
+    pc.innerHTML=pcalPagesHTML(months, state);
+    applyScopeVars(pc, state);
+    pc.style.display='block'; pc.style.position='fixed'; pc.style.left='-20000px'; pc.style.top='0'; pc.style.visibility='hidden';
+    try{ await document.fonts.ready; }catch(e){}
+    const {pw,ph}=fitScope(pc, state);
+    ['display','position','left','top','visibility'].forEach(p=>pc.style.removeProperty(p));   // keep the --hf/--sf/theme vars
+    document.getElementById('print-dyn').textContent=`@media print{@page{size:${pw}mm ${ph}mm;margin:${state.mt}mm ${state.mr}mm ${state.mb}mm ${state.ml}mm}}`;
     document.body.classList.add('range-print');
     const cleanup=()=>{
       document.body.classList.remove('range-print');
-      const pc=document.getElementById('print-cal'); pc.innerHTML=''; pc.style.cssText='';
+      pc.innerHTML=''; THEME_VARS.forEach(v=>pc.style.removeProperty(v)); pc.style.removeProperty('--hf'); pc.style.removeProperty('--sf');
       document.getElementById('print-dyn').textContent='';
-      for(const v of THEME_VARS){ const s=savedTheme[v]; if(s) document.documentElement.style.setProperty(v,s); else document.documentElement.style.removeProperty(v); }
       window.removeEventListener('afterprint',cleanup);
     };
     window.addEventListener('afterprint',cleanup);
     setTimeout(()=>window.print(), 120);
   }
   function openPrintConfig(){
-    const yc = DATA_YC;
-    const curY = yc ? yc.canaan_year : INDEX.canaan_range[0];
-    const cm = yc ? (yc.year_change_month||6) : 6;
-    const lastMi = yc ? yc.months[yc.months.length-1].index : 12;
-    const lastEntryY = (lastMi>=cm) ? curY+1 : curY;
-    const mOpts = sel => SAM_MONTHS.map((n,i)=> i?`<option value="${i}" ${i===sel?'selected':''}>חודש ${i} · ${n}</option>`:'').join('');
-    const palOpts = '<option value="-1">— נוכחי (ללא שינוי) —</option>'+PALETTES.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
-    const psOpts = Object.keys(PAGE_SIZES).map(k=>`<option>${k}</option>`).join('');
-    const html = `<div class="prcfg">
-      <div class="prrow"><span>מהחודש</span><select id="pr-sm">${mOpts(1)}</select><span>שנה</span><input type="number" id="pr-sy" value="${curY}"></div>
-      <div class="prrow"><span>עד החודש</span><select id="pr-em">${mOpts(lastMi)}</select><span>שנה</span><input type="number" id="pr-ey" value="${lastEntryY}"></div>
-      <div class="prrow"><span>גודל דף</span><select id="pr-ps">${psOpts}</select><span>חודשים בעמוד</span><select id="pr-pp"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-      <div class="prrow"><span>כיוון הדף</span><label class="prrad"><input type="radio" name="pr-or" value="portrait" checked> לאורך</label><label class="prrad"><input type="radio" name="pr-or" value="landscape"> לרוחב</label></div>
-      <div class="prrow"><span>תבנית צבעים</span><select id="pr-pal">${palOpts}</select></div>
-    </div>`;
-    const v=id=>document.getElementById(id).value;
-    dialog({ title:'הדפסת לוח · טווח, פריסה ותבנית', html,
-      buttons:[
-        {label:'🖨 הדפס', primary:true, act:async()=>{
-          const months = await collectRangeMonths(+v('pr-sy'), +v('pr-sm'), +v('pr-ey'), +v('pr-em'));
-          const pi=+v('pr-pal');
-          doRangePrint(months, {
-            perPage:+v('pr-pp'),
-            pageSize:v('pr-ps'),
-            orient:(document.querySelector('input[name=pr-or]:checked')||{}).value||'portrait',
-            palette: pi>=0?PALETTES[pi]:null,
-            title:'הלוח העברי השומרוני'
-          });
-        }},
-        {label:'פורמט תרומה', act:printDonation},
-        {label:'ביטול'}
-      ]});
+    const g=id=>document.getElementById(id);
+    const yc=DATA_YC, curY=yc?yc.canaan_year:INDEX.canaan_range[0], cm=yc?(yc.year_change_month||6):6;
+    const lastMi=yc?yc.months[yc.months.length-1].index:12, lastEntryY=(lastMi>=cm)?curY+1:curY;
+    g('pm-sm').innerHTML=SAM_MONTHS.map((n,i)=>i?`<option value="${i}">חודש ${i} · ${n}</option>`:'').join('');
+    g('pm-em').innerHTML=g('pm-sm').innerHTML;
+    g('pm-ps').innerHTML=Object.keys(PAGE_SIZES).map(k=>`<option>${k}</option>`).join('');
+    g('pm-pal').innerHTML='<option value="-1">— נוכחי (ללא שינוי) —</option>'+PALETTES.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+    g('pm-sm').value='1'; g('pm-sy').value=curY; g('pm-em').value=''+lastMi; g('pm-ey').value=lastEntryY;
+    g('pm-pp').value='1'; g('pm-ps').value='A4';
+    document.querySelector('input[name=pm-or][value=portrait]').checked=true;
+    g('pm-hf').value='1'; g('pm-sf').value='1'; g('pm-hfv').textContent='100%'; g('pm-sfv').textContent='100%';
+    g('pm-mt').value='8'; g('pm-mb').value='8'; g('pm-mr').value='7'; g('pm-ml').value='7'; g('pm-pal').value='-1';
+    pmMonths=[];
+    async function recollect(){ const st=pmRead(); pmMonths=await collectRangeMonths(st.sy,st.sm,st.ey,st.em); renderPreview(st); }
+    function renderOnly(){ g('pm-hfv').textContent=Math.round(g('pm-hf').value*100)+'%'; g('pm-sfv').textContent=Math.round(g('pm-sf').value*100)+'%'; renderPreview(pmRead()); }
+    ['pm-sm','pm-sy','pm-em','pm-ey'].forEach(id=>g(id).oninput=recollect);
+    ['pm-ps','pm-pp','pm-hf','pm-sf','pm-mt','pm-mb','pm-mr','pm-ml','pm-pal'].forEach(id=>g(id).oninput=renderOnly);
+    document.querySelectorAll('input[name=pm-or]').forEach(r=>r.onchange=renderOnly);
+    const close=()=>{ g('print-modal').hidden=true; document.body.classList.remove('modal-open'); };
+    g('pm-close').onclick=close;
+    g('pm-don').onclick=()=>{ close(); printDonation(); };
+    g('print-modal').onclick=e=>{ if(e.target.id==='print-modal') close(); };
+    g('pm-print').onclick=async()=>{ const st=pmRead(); const months=await collectRangeMonths(st.sy,st.sm,st.ey,st.em); close(); doRangePrint(months, st); };
+    g('print-modal').hidden=false; document.body.classList.add('modal-open');
+    recollect();
   }
   function printDonation(){                       // format 2 — donation ("תרומה") layout, one month per page
     const yc=DATA_YC;
