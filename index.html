@@ -1339,8 +1339,8 @@ function decodeData(b64){
 // Boundaries by month-day, recurring each winter (solstice→equinox, 22.12→20.03).
 function winterPeriod(iso){
   const md = iso.slice(5);                       // "MM-DD"
-  if(md>='12-22' || md<='01-31') return 'מרבעניה';
-  if(md>='02-01' && md<='02-12') return 'סעד אל-דאבח';
+  if(md>='12-22' || md<='01-30') return 'מרבעניה';
+  if(md>='01-31' && md<='02-12') return 'סעד אל-דאבח';
   if(md>='02-13' && md<='02-24') return 'סעד בלע';
   if(md>='02-25' && md<='03-08') return 'סעד אל-סעוד';
   if(md>='03-09' && md<='03-20') return 'סעד אל-ח׳באיא';
