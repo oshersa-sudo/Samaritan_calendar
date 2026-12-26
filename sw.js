@@ -1,5 +1,5 @@
 // Minimal service worker — required for "install app" on mobile, plus light offline caching.
-const CACHE = 'shomron-luach-v48';
+const CACHE = 'shomron-luach-v49';
 const SHELL = ['./', 'index.html', 'Sam_font.ttf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'facts.html', 'qr-appstore.png', 'qr-googleplay.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   // Let the browser stream the explainer video natively: never intercept range requests or the
   // .mp4 (keeps HTTP Range working and the ~40MB video out of the cache).
+  // A radio station never ends, so it must not be copied into the cache either.
+  if (e.request.destination === 'audio') return;
   if (e.request.headers.has('range') || /\.mp4(\?|$)/i.test(e.request.url)) return;
   e.respondWith(
     fetch(e.request).then(r => {
