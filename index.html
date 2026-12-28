@@ -381,7 +381,15 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   .est{font-size:.68rem;background:#f0e2c4;color:#7a5e2a;border-radius:6px;padding:0 5px;margin-inline-start:4px}
   .exact-tag{font-size:.68rem;background:var(--sam-bg);color:var(--sam);border-radius:6px;padding:0 5px;margin-inline-start:4px;font-weight:700}
 
-  .wdrow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .wdrow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  /* minmax(0,1fr), not 1fr: a 1fr column never gets narrower than its longest word, so with large text
+     (the phone's text size, or the Torah app's enlarged type, which frames this page narrower and scales it)
+     the week grew wider than its card and two day-columns were cut off at the edge */
+  .wdrow div,.cell{min-width:0;overflow-wrap:anywhere}
+  /* a weekday bar narrower than the full names (a phone with large text) shows א׳ ב׳ … instead of names run together */
+  .wdrow,.dowbar{container-type:inline-size}
+  .wdrow .ws,.dowbar .ws{display:none}
+  @container (max-width:330px){ .wdrow .wl,.dowbar .wl{display:none} .wdrow .ws,.dowbar .ws{display:inline} }
   .wdrow{background:var(--soft);border-bottom:1px solid var(--line)}
   .wdrow div{text-align:center;font-size:.72rem;color:var(--muted);padding:4px 0;font-weight:600}
   .grid{gap:1.5px;background:var(--grid);padding:1.5px}
@@ -431,7 +439,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
   body.dow-frozen .month .wdrow{display:none}                      /* the per-card bars are replaced by the frozen ones */
   #dow-freeze .dowbar{position:fixed;z-index:18;background:var(--soft);
     border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;
-    box-shadow:0 5px 12px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(7,1fr);
+    box-shadow:0 5px 12px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
     overflow:hidden;pointer-events:none;font-size:.72rem}
   #dow-freeze .dowbar div{text-align:center;color:var(--muted);padding:4px 0;font-weight:700;font-size:inherit}
   #freeze-dow.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -1108,6 +1116,7 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
 
 <script>
 const WD = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const WDS = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'];   // the short names, for a week too narrow for the full ones
 const GMON = ['','ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 // Calendar range metadata, inlined (no separate JSON file is shipped).
 let INDEX = {greg_range:[1900,3000], canaan_range:[3538,4638], canaan_offset:1638}, mode = 'greg', DATA_YC = null, gregView = false;
@@ -1126,7 +1135,7 @@ function layoutDowFreeze(){
   const minTop = Math.min(...rects.map(r=>r.top));
   const row = rects.filter(r=>r.top-minTop<8);       // the first visual row of month cards (one bar per column)
   if(host.children.length!==row.length){
-    const labels = WD.map(w=>`<div>${w}</div>`).join('');
+    const labels = WD.map((w,i)=>`<div><span class="wl">${w}</span><span class="ws">${WDS[i]}</span></div>`).join('');
     host.innerHTML = row.map(()=>`<div class="dowbar">${labels}</div>`).join('');
   }
   const z = parseFloat(getComputedStyle(document.getElementById('result')).zoom) || 1;   // match the (locked) zoom
@@ -1396,7 +1405,7 @@ function gregMonthCard(y, mon, days){
   for(const rec of days) cells += renderDayCell(rec, true);
   return `<div class="month gcard" data-gm="${mon}">
     <div class="mhead greg-head"><div class="mname">${GMON[mon]} ${y}</div></div>
-    <div class="wdrow">${WD.map(w=>`<div>${w}</div>`).join('')}</div>
+    <div class="wdrow">${WD.map((w,i)=>`<div><span class="wl">${w}</span><span class="ws">${WDS[i]}</span></div>`).join('')}</div>
     <div class="grid">${cells}</div>
   </div>`;
 }
@@ -1418,7 +1427,7 @@ function monthCard(canaan, changeMonth, mo){
       <div class="mname">${mo.name} - ${samHtml(mo.name)}</div>
       <div class="molad">המולד חל <b>${m.daynight==='לילה'?'בליל':'ביום'} ${m.molad_wd}</b> · <b>${m.clock}</b> שעות ${m.daynight==='לילה'?'מהליל':'מהיום'}${m.month_type?` · חודש <b>${m.month_type}</b>`:''} · <b>${m.molad_syr}</b> (מזרחי)${m.islamic?` · ${m.islamic} (מוסלמי)`:''} ${m.exact?'<span class="exact-tag">מדויק</span>':'<span class="est">משוער</span>'}</div>
     </div>
-    <div class="wdrow">${WD.map(w=>`<div>${w}</div>`).join('')}</div>
+    <div class="wdrow">${WD.map((w,i)=>`<div><span class="wl">${w}</span><span class="ws">${WDS[i]}</span></div>`).join('')}</div>
     <div class="grid">${cells}</div>
   </div>`;
 }
