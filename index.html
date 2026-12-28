@@ -544,14 +544,16 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
      an arrow of the app's own, 42px in the frame's top RIGHT corner (the hamburger keeps the left).
      On a narrow screen the bar keeps that corner free, and a window always opens below it. The
      room is a little wider than the arrow: the app may show this page scaled by its type size. */
-  @media (max-width:900px){ html.in-app .bar{padding-right:60px} }
+  @media (max-width:900px){ html.in-app .bar{padding-right:62px} }
+  /* the arrow stands 18px in from the edge, not 8: on a telephone the outermost pixels sit under the
+     rounded corner and the screen's curved edge, and the arrow came out cut there (owner, 2026-12-28) */
   @media (min-width:901px){ html.in-app .bar{padding-left:50px;padding-right:50px} }
   html.in-app .modal{padding-top:62px}
   /* The page's own way back, inside the app only: a round arrow in the top RIGHT corner of the
      control bar. The bar is sticky, so the arrow stays with it, folded or open. The app, told of it
      ({avney:'ready',arrow:true}), puts its own arrow away. Outside a frame it does not exist. */
   .app-back{display:none}
-  html.in-app .app-back{display:flex;position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;
+  html.in-app .app-back{display:flex;position:absolute;top:10px;right:18px;width:34px;height:34px;padding:0;
     align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--accent);
     background:var(--card);color:var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);
     touch-action:manipulation}
@@ -601,7 +603,8 @@ try{ if(window.top!==window.self) document.documentElement.classList.add('in-app
     input[type=number]{width:56px}
     .bar-group.secondary{flex-wrap:wrap;justify-content:center;gap:5px}
     .bar-group.secondary>*{flex:0 0 auto}
-    .bar-group.secondary .date-input{flex:0 1 auto;min-width:96px}
+    .bar-extra .date-wrap{flex:0 1 auto;min-width:0;max-width:100%}
+    .bar-extra .date-input{flex:1 1 90px;width:140px;min-width:0}   /* shrinks, so "הצג" beside it is never cut off */
     .legend{gap:7px 10px;font-size:.7rem;margin:6px 0 12px}
     /* month header */
     .mhead{padding:42px 10px 8px}
